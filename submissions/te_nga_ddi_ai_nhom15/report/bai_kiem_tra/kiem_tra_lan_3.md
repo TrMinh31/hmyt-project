@@ -62,9 +62,9 @@
 |Brier||0.0667|0.0666|−0.0001 — cùng lý do trên|
 |Brier skill score||+0.052|+0.052|Khớp|
 |Calibration slope||0.90|0.90 (benchmark: 0.889)|Khớp. Con số 0.89 trong bảng benchmark là cùng đại lượng với 3 lần lặp.|
-|CITL|−0.00|−0.00|Khớp|
-|Ngưỡng nguy cơ cao|0.054|0.054|Khớp|
-|Recall tại ngưỡng|80%|80% (held-out: 77–88%)|Khớp trên cùng tập|
+|CITL||−0.00|−0.00|Khớp|
+|Ngưỡng nguy cơ cao||0.054|0.054|Khớp|
+|Recall tại ngưỡng||80%|80% (held-out: 77–88%)|Khớp trên cùng tập|
 |ROC-AUC (LR L2)||0.744|0.744|Khớp|
 ## B. Review
 ### B1. Review tự động
