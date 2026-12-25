@@ -60,6 +60,13 @@
 |---|---|---|---|---|
 |n / số ca ngã|---|3.471 / 264|3.471 / 264|Khớp|
 |ROC-AUC (LR L2)|---|0.744|0.745|+0.001 — báo cáo lấy từ model_benchmark.py (3×5 CV); chạy lại lấy từ train_fall_model.py (5×5 CV). Cùng mô hình, khác số lần lặp.|
+|Brier|---|0.0667|0.0666|−0.0001 — cùng lý do trên|
+|Brier skill score|---|+0.052|+0.052|Khớp|
+|Calibration slope|---|0.90|0.90 (benchmark: 0.889)|Khớp. Con số 0.89 trong bảng benchmark là cùng đại lượng với 3 lần lặp.|
+|CITL|---|−0.00|−0.00|Khớp|
+|Ngưỡng nguy cơ cao|---|0.054|0.054|Khớp|
+|Recall tại ngưỡng|---|80%|80% (held-out: 77–88%)|Khớp trên cùng tập|
+
 
 ## B. Review
 ### B1. Review tự động
