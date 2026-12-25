@@ -55,6 +55,7 @@
   python model_benchmark.py                      
   python predict_fall_risk.py                    
 - Môi trường (Python, requirements, seed, phần cứng, thời gian chạy): Python 3.13.18. Requirement: numpy / pandas / scikit-learn	2.5.3 / 3.0.5 / 1.9.1, scipy / statsmodels / joblib	1.18.1 / 0.15.0 / 1.6.0. Seed: Cố định trong code: random_state=0…4 (train_fall_model.py:56–57), random_state=0…2 (model_benchmark.py). Không có seed truyền qua dòng lệnh. Phần cứng:	2 nhân CPU, 7 GB RAM, không GPU. Tổng thời gian chạy: 88 giây cho cả 7 script
+
 | Chỉ số | KT2 B1 | Báo cáo hiện tại | Chạy lại (24/12, SHA) | Chênh lệch và lý do |
 |---|---|---|---|---|
 |n / số ca ngã|---|3.471 / 264|3.471 / 264|Khớp|
