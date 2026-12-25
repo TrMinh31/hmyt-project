@@ -70,12 +70,25 @@
 
 ## B. Review
 ### B1. Review tự động
-- SHA được review: · Ngày chạy: · Lệnh:
+- SHA được review: SHA-256 · Ngày chạy: 25/12/2026 · Lệnh: ruff check --select=E,F,W,B,SIM,C4,ARG,PD --ignore=E501 *.py · bandit -r .
 | Tiêu chí (M1–M4, FINAL) | 🟢/🟡/🔴 | Ghi chú |
 |---|---|---|
+|M1 — Lint & bảo mật|🟡|83 cảnh báo ruff, 0 lỗi cú pháp, 0 lỗ hổng bandit mức trung/cao. 62/83 là E402 có chủ đích. Không có cảnh báo nào làm sai kết quả.|
+|M2 — Rò rỉ dữ liệu|🟡|Scaler fit đúng trong từng fold; có assert ID duy nhất; không dùng SMOTE/imputer. Nhưng ngưỡng quyết định được chọn và báo cáo trên cùng một tập (LEAK-01).|
+|M3 — Tái lập|🟡|Seed cố định, chạy lại 25/12 cho checksum trùng khớp hoàn toàn, 88 giây.|
+|M4 — Báo cáo chỉ số|🟡|Có ROC-AUC, PR-AUC, Brier, Sens, Spec, PPV, NPV, ma trận nhầm lẫn, đường hiệu chuẩn. Thiếu F1 và khoảng tin cậy 95%.|
+|FINAL|🟡|Đủ chuẩn nộp báo cáo môn học. Chưa đủ chuẩn tái lập để công bố|
 ### B2. Xử lý phát hiện
 | Mã check | Mức (❌/⚠️) | file:dòng | Lỗi thật / dương tính giả | Hành động (SHA sửa / giải trình) | Người xử lý | Kết quả review lại |
 |---|---|---|---|---|---|---|
+|LEAK-01|⚠️|train_fall_model.py:61–62|Lỗi thật về phương pháp, nhưng dương tính giả về độ chệch. Đo được: ngưỡng chọn trên train, đánh giá trên 25% chưa dùng (10 lần chia) cho recall 81,4% ± 4,6%, cao hơn con số in-sample 80,3%. Độ chệch ≈ 0; vấn đề thật là phương sai lớn (74–88%).|Báo cáo khoảng 74–88% thay vì "80%". Không cần sửa code.|Minh|---|
+|SEL-01|⚠️|model_benchmark.py (toàn file)|Lỗi thật. 7 mô hình được so sánh trên cùng một CV rồi chọn L1 làm mô hình cuối → chênh lệch 0,006 AUC nằm trong nhiễu (±0,005).|Ghi rõ "so sánh nội bộ", không tuyên bố L1 vượt trội|Minh|---|	
+|B112|⚠️|nhanes_pipeline.py:226|Dương tính giả hiện tại, rủi ro tiềm ẩn. except Exception: continue nuốt lỗi âm thầm → nếu fit thất bại, cặp bị loại lặng lẽ và Bonferroni chia sai. Đã kiểm chứng: 61/61 fit thành công, pair_interactions.csv đúng 61 dòng.|Thay continue bằng ghi log. Bắt buộc sửa trước khi gộp 3 chu kỳ hoặc chuyển sang MIMIC|Minh|---|	
+|B023|⚠️|hard_stops.py:147|Dương tính giả. Lambda bắt biến vòng lặp r, nhưng .map() chạy ngay trong vòng lặp. Đã kiểm chứng hai phiên bản cho kết quả giống hệt: 82 / 34 / 15 / 34.|Thêm _r=r để phòng ngừa|Đạt|---|		
+|B101 ×5|⚠️|nhanes_pipeline.py:141,204,205,207; fall_pipeline.py:206|Lỗi thật mức nhẹ. Các assert kiểm tra dữ liệu sẽ bị xoá khi chạy python -O.|Chuyển sang if ...: raise ValueError(...)|Minh|---|		
+|F401 ×3|⚠️|hard_stops.py:128, nhanes_pipeline.py:17, threshold_tuning.py:29|Lỗi thật (hình thức) — import thừa|ruff check --fix|Minh|---|	
+|E402 ×62|⚠️|8 file|Dương tính giả. Do sys.path.insert(0, HERE) bắt buộc chạy trước import nội bộ.|Giải trình + thêm # noqa: E402|Đạt|---|	
+|B905/E702/F541/C408/PD009/B007 ×17|⚠️|nhiều vị trí|Hình thức, không ảnh hưởng kết quả|ruff check --fix|---|	
 ### B3. Review nội bộ qua PR
 | PR (link) | Tác giả | Reviewer | Nội dung review chính | Commit sửa | Bài học |
 |---|---|---|---|---|---|
