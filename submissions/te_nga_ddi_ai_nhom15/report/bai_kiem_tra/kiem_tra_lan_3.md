@@ -71,6 +71,7 @@
 ## B. Review
 ### B1. Review tự động
 - SHA được review: SHA-256 · Ngày chạy: 25/12/2026 · Lệnh: ruff check --select=E,F,W,B,SIM,C4,ARG,PD --ignore=E501 *.py · bandit -r .
+
 | Tiêu chí (M1–M4, FINAL) | 🟢/🟡/🔴 | Ghi chú |
 |---|---|---|
 |M1 — Lint & bảo mật|🟡|83 cảnh báo ruff, 0 lỗi cú pháp, 0 lỗ hổng bandit mức trung/cao. 62/83 là E402 có chủ đích. Không có cảnh báo nào làm sai kết quả.|
@@ -88,7 +89,7 @@
 |B101 ×5|⚠️|nhanes_pipeline.py:141,204,205,207; fall_pipeline.py:206|Lỗi thật mức nhẹ. Các assert kiểm tra dữ liệu sẽ bị xoá khi chạy python -O.|Chuyển sang if ...: raise ValueError(...)|Minh|---|		
 |F401 ×3|⚠️|hard_stops.py:128, nhanes_pipeline.py:17, threshold_tuning.py:29|Lỗi thật (hình thức) — import thừa|ruff check --fix|Minh|---|	
 |E402 ×62|⚠️|8 file|Dương tính giả. Do sys.path.insert(0, HERE) bắt buộc chạy trước import nội bộ.|Giải trình + thêm # noqa: E402|Đạt|---|	
-|B905/E702/F541/C408/PD009/B007 ×17|⚠️|nhiều vị trí|Hình thức, không ảnh hưởng kết quả|ruff check --fix|---|	
+|B905/E702/F541/C408/PD009/B007 ×17|⚠️|nhiều vị trí|Hình thức, không ảnh hưởng kết quả|ruff check --fix|Đạt|---|	
 ### B3. Review nội bộ qua PR
 | PR (link) | Tác giả | Reviewer | Nội dung review chính | Commit sửa | Bài học |
 |---|---|---|---|---|---|
