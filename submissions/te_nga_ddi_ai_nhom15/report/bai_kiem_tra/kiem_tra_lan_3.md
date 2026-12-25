@@ -93,6 +93,7 @@
 ### B3. Review nội bộ qua PR
 | PR (link) | Tác giả | Reviewer | Nội dung review chính | Commit sửa | Bài học |
 |---|---|---|---|---|---|
+
 Không áp dụng — dự án không dùng git; review được thực hiện trực tiếp theo mục B2.
 ### B4. Biomedical Reproducibility Checklist
 | Mục | Đạt / Chưa | Bằng chứng | Kế hoạch nếu Chưa |
