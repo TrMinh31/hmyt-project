@@ -93,19 +93,20 @@
 ### B3. Review nội bộ qua PR
 | PR (link) | Tác giả | Reviewer | Nội dung review chính | Commit sửa | Bài học |
 |---|---|---|---|---|---|
+Không áp dụng — dự án không dùng git; review được thực hiện trực tiếp theo mục B2.
 ### B4. Biomedical Reproducibility Checklist
 | Mục | Đạt / Chưa | Bằng chứng | Kế hoạch nếu Chưa |
 |---|---|---|---|
-| Dữ liệu được phép dùng; nguồn, phiên bản, link; không định danh | | | |
-| Chia theo bệnh nhân + assert | | | |
-| Scaler/Imputer/chọn đặc trưng/SMOTE chỉ fit trên Train | | | |
-| Cố định random seed | | | |
-| requirements.txt cố định phiên bản; README có lệnh tái lập | | | |
-| Sens, Spec, F1, ROC-AUC, PR-AUC + 95% CI | | | |
-| XAI + phân tích lỗi | | | |
-| Số liệu truy vết được tới output | | | |
-| Trích dẫn có trong .bib, DOI đã xác minh | | | |
-| AI Disclosure + docs/ai_disclosure_log.md | | | |
+|Dữ liệu được phép dùng; nguồn, phiên bản, link; không định danh|Một phần|NHANES thuộc phạm vi công cộng Hoa Kỳ, đã khử định danh (SEQN chỉ là số thứ tự khảo sát). Nguồn + chu kỳ ghi ở Ch. 2 §I|Thiếu link tải, ngày tải, checksum trong repo. Checksum đã tính ở mục A1 → đưa vào README|
+|Chia theo bệnh nhân + assert|Đạt|nhanes_pipeline.py:205 assert df.SEQN.is_unique; mỗi người đúng 1 dòng; StratifiedKFold trên SEQN duy nhất|---|
+|Scaler/Imputer/chọn đặc trưng/SMOTE chỉ fit trên Train|Một phần|Scaler: make_pipeline (train_fall_model.py:52). Không dùng imputer (complete-case) hay SMOTE. Lọc cặp min_count=10 không nhìn nhãn → không rò rỉ|Ngưỡng quyết định chọn trên toàn bộ OOF (LEAK-01) → chuyển sang quy trình của threshold_tuning.py|
+|Cố định random seed|Đạt|random_state=0–4 (train_fall_model.py:56–57), 0–2 (model_benchmark.py). Chạy lại 25/12: mọi checksum đầu ra trùng khớp|Nên bổ sung tham số --seed dòng lệnh|
+|requirements.txt cố định phiên bản; README có lệnh tái lập|Chưa|Cả hai file không tồn tại|Tạo ngay — đã có đủ phiên bản: Python 3.13.18, numpy 2.5.3, pandas 3.0.5, scikit-learn 1.9.1, scipy 1.18.1, statsmodels 0.15.0, joblib 1.6.0|
+|Sens, Spec, F1, ROC-AUC, PR-AUC + 95% CI|Một phần|Sens 80,3% · Spec 55,0% · PPV 12,8% · NPV 97,1% · ROC-AUC 0,745 · PR-AUC 0,196 · Brier 0,0666|Thiếu F1 và 95% CI (hiện chỉ có SD qua các lần lặp).Bổ sung bằng bootstrap 1.000 lần|
+|XAI + phân tích lỗi|Một phần|XAI có: đóng góp log-odds từng biến cho từng bệnh nhân (predict_fall_risk.py), EBM term importances|Phân tích lỗi chưa có. Cần mô tả 52 ca âm tính giả: tuổi, số thuốc, lớp FRID|
+|Số liệu truy vết được tới output|Đạt|Mọi số trong báo cáo đều sinh từ CSV trong output_nhanes/ và eda_output/|---|
+|Trích dẫn có trong .bib, DOI đã xác minh|Chưa|Không có file .bib	DOI của 18 tài liệu đã xác minh trực tiếp từ PDF ở lượt trước → sinh references.bib|
+|AI Disclosure + docs/ai_disclosure_log.md|Đạt|Đã có khai báo phụ lục Group15_Appendix|---|
 ### B5. Review lại y văn
 - Bài thêm / bỏ giữa KT1 và KT2, lý do:
 | # bài | Số liệu trong ma trận | Vị trí trong PDF gốc | Khớp? |
