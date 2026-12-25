@@ -1,0 +1,185 @@
+# Bài kiểm tra lần 3 — <mã nhóm> — <topic_slug>
+- Fork: <URL> · Nhánh: <gd6-evaluation-xai | gd7-ieee-paper>
+- Thành viên (MSSV hoặc alias) và vai trò:
+- SHA nộp KT2: <40 ký tự> · Link KT1 trên Drive: <link>
+
+## 0. Nối Bài kiểm tra 1 và 2
+### 0.1. Truy vết cam kết
+| Cam kết | Nguồn (KT1 mục… / KT2 mục…) | Nội dung đã cam kết | Hiện trạng | Bằng chứng |
+|---|---|---|---|---|
+| Bài toán (quần thể, X, Y) | KT1 Phần I | | | |
+| Metric chính + lý do FP/FN | KT1 Phần I | | | |
+| Gap G1 | KT1 II.2 / KT2 A3 | | | |
+| Baseline | KT1 II.2 | | | |
+| Cách chia tập / leakage | KT1 Phần IV | | | |
+| Giảm nguy cơ PROBAST+AI | KT2 C3 | | | |
+### 0.2. Sổ thay đổi và đính chính
+| # | Thay đổi / đính chính | So với (KT1/KT2, mục) | Lý do | Bằng chứng (SHA, file) |
+|---|---|---|---|---|
+
+## A. Pipeline end-to-end và tái lập
+### A1. Bản đồ pipeline
+(chèn sơ đồ Mermaid ở đây)
+| Bước | Script / notebook | Đầu vào | Đầu ra (file, checksum) | Nhánh | Phụ trách |
+|---|---|---|---|---|---|
+|Dữ liệu gốc|---|CDC/NCHS|DEMO_B.xpt; BAQ_B.xpt; RXQ_RX_B.xpt|---|Đạt|
+|Làm sạch + đặc trưng + thống kê|nhanes_pipeline.py|3 file .xpt|nhanes_model_dataset.csv; class_associations.csv; pair_interactions.csv|---|Minh|
+|Phân tích khám phá|nhanes_eda.py|3 file .xpt|6 bảng CSV + 6 hình PNG trong eda_output/|---|Đạt|
+|So sánh 7 mô hình|model_benchmark.py|3 file .xpt|model_benchmark.csv|---|Minh|
+|Huấn luyện mô hình cuối|train_fall_model.py|3 file .xpt|fall_risk_model.joblib|---|Minh|
+|Hiệu chuẩn|calibration_check.py|3 file .xpt|calibration_metrics.csv; calibration_curve.png	|---|Minh|
+|Chọn ngưỡng|threshold_tuning.py|3 file .xpt|threshold_results.csv|---|Đạt|
+|Luật hard-stop|hard_stops.py|Danh sách thuốc|hard_stop_log.csv|---|Đạt|		
+|Chương trình dự đoán|predict_fall_risk.py|.joblib + nhập liệu|_predictions.csv|---|Minh|
+### A2. Điểm kiểm soát
+| Bước phụ thuộc dữ liệu | Fit trên tập nào | file:dòng |
+|---|---|---|
+|StandardScaler (chuẩn hoá)|Chỉ fit trên phần train của từng fold, qua make_pipeline|train_fall_model.py:52, :57–58|
+|Hệ số hồi quy logistic|Từng fold train (CV); mô hình cuối fit lại trên toàn bộ sau khi đã đo|train_fall_model.py:58, :87|
+|Ngưỡng nguy cơ cao (0.054)|Dự đoán out-of-fold của toàn bộ tập|train_fall_model.py:61–62|
+|Ngưỡng (bản kiểm chứng)|Chọn trên 75% train, áp dụng lên 25% test chưa dùng|threshold_tuning.py:88–98, :102–103|
+|Lọc cặp thuốc min_count=10|Toàn bộ dữ liệu, không nhìn nhãn → không rò rỉ|nhanes_pipeline.py:189–196|
+|Trọng số khảo sát|Quy tắc cố định của NCHS, không ước lượng từ dữ liệu|nhanes_pipeline.py:134–141|
+- assert không trùng ID (file:dòng): nhanes_pipeline.py:205 — assert df.SEQN.is_unique. Kèm theo: :204 (tuổi trong khoảng 40–85), :207 (kiểm tra skip pattern BAQ010/BAQ020C), :141 (không thiếu trọng số).
+- T0 và các biến có tại T0: T0 = thời điểm phỏng vấn tại nhà (một lần duy nhất). Có tại T0: tuổi, giới (DEMO_B); thuốc kê đơn dùng trong 30 ngày trước T0 (RXQ_RX_B); 15 lớp FRID và n_rx suy ra từ đó.
+- Ngưỡng quyết định chọn trên tập nào (file:dòng): train_fall_model.py:61–62
+### A3. Tái lập từ clone sạch
+- Lệnh tái lập:
+  pip install numpy pandas scikit-learn statsmodels matplotlib joblib xgboost interpret
+  python nhanes_pipeline.py   --data nhanes      
+  python nhanes_eda.py        --data nhanes      
+  python train_fall_model.py  --data nhanes      # -> fall_risk_model.joblib
+  python calibration_check.py                    
+  python threshold_tuning.py  --data nhanes      
+  python acb_score.py         --data nhanes      
+  python model_benchmark.py                      
+  python predict_fall_risk.py                    
+- Môi trường (Python, requirements, seed, phần cứng, thời gian chạy): Python 3.13.18.
+  Requirement: numpy / pandas / scikit-learn	2.5.3 / 3.0.5 / 1.9.1, scipy / statsmodels / joblib	1.18.1 / 0.15.0 / 1.6.0.
+  Seed: Cố định trong code: random_state=0…4 (train_fall_model.py:56–57), random_state=0…2 (model_benchmark.py). Không có seed truyền qua dòng lệnh.
+  Phần cứng:	2 nhân CPU, 7 GB RAM, không GPU
+  Tổng thời gian chạy: 88 giây cho cả 7 script
+| Chỉ số | KT2 B1 | Báo cáo hiện tại | Chạy lại (24/12, SHA) | Chênh lệch và lý do |
+|---|---|---|---|---|
+|n / số ca ngã||3.471 / 264|3.471 / 264||
+|ROC-AUC (LR L2)||0.744|0.745|+0.001 — báo cáo lấy từ model_benchmark.py (3×5 CV); chạy lại lấy từ train_fall_model.py (5×5 CV). Cùng mô hình, khác số lần lặp.|
+|Brier||0.0667|0.0666|−0.0001 — cùng lý do trên|
+|Brier skill score||+0.052|+0.052|Khớp|
+|Calibration slope||0.90|0.90 (benchmark: 0.889)|Khớp. Con số 0.89 trong bảng benchmark là cùng đại lượng với 3 lần lặp.|
+|CITL|−0.00|−0.00|Khớp|
+|Ngưỡng nguy cơ cao|0.054|0.054|Khớp|
+|Recall tại ngưỡng|80%|80% (held-out: 77–88%)|Khớp trên cùng tập|
+|ROC-AUC (LR L2)||0.744|0.744|Khớp|
+## B. Review
+### B1. Review tự động
+- SHA được review: · Ngày chạy: · Lệnh:
+| Tiêu chí (M1–M4, FINAL) | 🟢/🟡/🔴 | Ghi chú |
+|---|---|---|
+### B2. Xử lý phát hiện
+| Mã check | Mức (❌/⚠️) | file:dòng | Lỗi thật / dương tính giả | Hành động (SHA sửa / giải trình) | Người xử lý | Kết quả review lại |
+|---|---|---|---|---|---|---|
+### B3. Review nội bộ qua PR
+| PR (link) | Tác giả | Reviewer | Nội dung review chính | Commit sửa | Bài học |
+|---|---|---|---|---|---|
+### B4. Biomedical Reproducibility Checklist
+| Mục | Đạt / Chưa | Bằng chứng | Kế hoạch nếu Chưa |
+|---|---|---|---|
+| Dữ liệu được phép dùng; nguồn, phiên bản, link; không định danh | | | |
+| Chia theo bệnh nhân + assert | | | |
+| Scaler/Imputer/chọn đặc trưng/SMOTE chỉ fit trên Train | | | |
+| Cố định random seed | | | |
+| requirements.txt cố định phiên bản; README có lệnh tái lập | | | |
+| Sens, Spec, F1, ROC-AUC, PR-AUC + 95% CI | | | |
+| XAI + phân tích lỗi | | | |
+| Số liệu truy vết được tới output | | | |
+| Trích dẫn có trong .bib, DOI đã xác minh | | | |
+| AI Disclosure + docs/ai_disclosure_log.md | | | |
+### B5. Review lại y văn
+- Bài thêm / bỏ giữa KT1 và KT2, lý do:
+| # bài | Số liệu trong ma trận | Vị trí trong PDF gốc | Khớp? |
+|---|---|---|---|
+- Cách chọn ngẫu nhiên 3 số liệu:
+- Kết quả kiểm DOI (--online):
+- So sánh với y văn bằng kết quả cuối, các điểm không công bằng:
+
+## C. Quản lý dự án
+### C1. Kế hoạch so với thực tế
+| Việc | Phụ trách | Mốc | Ngày dự kiến (KT2) | Ngày xong | Bằng chứng | Lệch (ngày) + lý do |
+|---|---|---|---|---|---|---|
+### C2. Kỷ luật Git
+| Nhánh | Có? | SHA cuối |
+|---|---|---|
+- Issue báo cáo tuần: … / … tuần
+- Commit đúng quy ước: …% (lệnh đếm: …)
+- Commit theo thành viên (alias):
+### C3. Vai trò và đóng góp
+| Vai trò CRediT | MSSV/alias | Sản phẩm chính | Bằng chứng | Khác KT1? |
+|---|---|---|---|---|
+### C4. Rủi ro và nhật ký quyết định
+| Rủi ro (KT2 B5) | Điều đã xảy ra | Cách xử lý | Bằng chứng |
+|---|---|---|---|
+| Ngày | Quyết định | Phương án đã cân nhắc | Lý do chọn | Bằng chứng |
+|---|---|---|---|---|
+- Rủi ro còn lại đến Final:
+
+## D. Quản lý dữ liệu nghiên cứu
+### D1. Vòng đời dữ liệu
+| Giai đoạn / lớp ngang | Nhóm đã làm gì | Bằng chứng | Khoảng trống |
+|---|---|---|---|
+| 1. Lập kế hoạch / DMP | | | |
+| 2. Thu thập | | | |
+| 3. Xử lý và làm sạch | | | |
+| 4. Chuẩn hóa | | | |
+| 5. Phân tích và tái lập | | | |
+| 6. FAIR và chia sẻ | | | |
+| 7. Lưu trữ và hủy an toàn | | | |
+| Lớp ngang: quản trị | | | |
+| Lớp ngang: bảo mật, riêng tư | | | |
+| Lớp ngang: pháp lý, đạo đức | | | |
+| Lớp ngang: Data Steward | | | |
+### D2. DMP rút gọn (≤ 2 trang)
+1. Loại dữ liệu:
+2. Công cụ, phần mềm, mã nguồn:
+3. Chuẩn dữ liệu:
+4. Bảo tồn, kho lưu trữ, thời hạn:
+5. Truy cập, tái sử dụng, quyền riêng tư:
+6. Giám sát thực hiện:
+### D3. Protocol – DMP – CRF và từ điển dữ liệu
+| Vai trò | Tài liệu của nhóm (đường dẫn) |
+|---|---|
+| Protocol | |
+| DMP | |
+| CRF / bảng biến | |
+| Tên biến | Định nghĩa | Kiểu | Đơn vị | Miền giá trị / mã hóa | Có tại T0? | Nguồn (cột/thẻ gốc) | % thiếu |
+|---|---|---|---|---|---|---|---|
+### D4. Truy vết nguồn gốc
+- Sơ đồ luồng số lượng (n bệnh nhân / n mẫu):
+- Phiên bản + checksum (so với KT2 C1):
+| Quyết định làm sạch | Số mẫu bị ảnh hưởng | file:dòng | Lý do |
+|---|---|---|---|
+### D5. Lỗi thượng nguồn
+- Lỗi:
+- Phát hiện ở đâu, khi nào:
+- Gốc ở giai đoạn:
+- Chi phí sửa:
+- Mục DMP lẽ ra đã chặn:
+
+## E. Tổng hợp và tự thẩm định
+### E1. Chuỗi lập luận
+| Câu hỏi (KT1) | Gap | Phương pháp | Kết quả (metric chính, 95% CI) | Hạn chế |
+|---|---|---|---|---|
+- Kết quả có trả lời câu hỏi lâm sàng ở KT1 không:
+### E2. PROBAST+AI lần 2
+| Miền | Nguy cơ ở KT2 | Nguy cơ hiện nay | Lý do thay đổi | Bằng chứng |
+|---|---|---|---|---|
+| Người tham gia và nguồn dữ liệu | | | | |
+| Biến dự báo | | | | |
+| Kết cục | | | | |
+| Phân tích | | | | |
+### E3. Ba điểm yếu lớn nhất
+| # | Điểm yếu | Bằng chứng | Ảnh hưởng tới kết luận | Sửa trước Final? |
+|---|---|---|---|---|
+
+## F. Khai báo dùng AI
+| Công cụ | Dùng cho phần nào | Nhóm đã kiểm chứng lại bằng cách nào |
+|---|---|---|
