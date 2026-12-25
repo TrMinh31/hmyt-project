@@ -106,16 +106,24 @@ Không áp dụng — dự án không dùng git; review được thực hiện t
 |Sens, Spec, F1, ROC-AUC, PR-AUC + 95% CI|Một phần|Sens 80,3% · Spec 55,0% · PPV 12,8% · NPV 97,1% · ROC-AUC 0,745 · PR-AUC 0,196 · Brier 0,0666|Thiếu F1 và 95% CI (hiện chỉ có SD qua các lần lặp).Bổ sung bằng bootstrap 1.000 lần|
 |XAI + phân tích lỗi|Một phần|XAI có: đóng góp log-odds từng biến cho từng bệnh nhân (predict_fall_risk.py), EBM term importances|Phân tích lỗi chưa có. Cần mô tả 52 ca âm tính giả: tuổi, số thuốc, lớp FRID|
 |Số liệu truy vết được tới output|Đạt|Mọi số trong báo cáo đều sinh từ CSV trong output_nhanes/ và eda_output/|---|
-|Trích dẫn có trong .bib, DOI đã xác minh|Chưa|Không có file .bib	DOI của 18 tài liệu đã xác minh trực tiếp từ PDF ở lượt trước → sinh references.bib|
+|Trích dẫn có trong .bib, DOI đã xác minh|Chưa|Không có file .bib|DOI của 18 tài liệu đã xác minh trực tiếp từ PDF ở lượt trước → sinh references.bib|
 |AI Disclosure + docs/ai_disclosure_log.md|Đạt|Đã có khai báo phụ lục Group15_Appendix|---|
 ### B5. Review lại y văn
 - Bài thêm / bỏ giữa KT1 và KT2, lý do:
 | # bài | Số liệu trong ma trận | Vị trí trong PDF gốc | Khớp? |
 |---|---|---|---|
-- Cách chọn ngẫu nhiên 3 số liệu:
-- Kết quả kiểm DOI (--online):
-- So sánh với y văn bằng kết quả cuối, các điểm không công bằng:
-
+|Xue 2021|n = 1.764; 545 ca chấn thương do ngã|Tr. 1 (Abstract, Methods + Results); xác nhận lại tr. 2 ("After exclusions, the analytic sample included 1764 participants") và tr. 5 (Bảng 1: "Fall injury (N = 545) / No Fall injury (N = 1219)")|Khớp|
+|Gong 2025	n = 109; 76,1% dùng FRID; 59,6% polypharmacy|Tr. 1 (Abstract: "In total, 109 patients were included. At admission, 76.1% were used FRIDs and 59.6% were polypharmacy"); xác nhận lại tr. 2 (Baseline) và tr. 3 (mục Use of FRIDs and polypharmacy)|Khớp|
+|Wong 2023|Polypharmacy OR 2,140 (1,190–3,870), p = 0,01|Tr. 1 (Key Results) và tr. 6, bảng hồi quy đa biến: "Polypharmacy (Y/N) 2.140 (1.190; 3.870) 0.012*"|Khớp|
+- Cách chọn ngẫu nhiên 3 số liệu: Lập danh sách 19 ô dữ liệu trong ma trận, đánh số 0–18. Chọn bằng random.Random(20261225).sample(range(19), 3), seed = ngày chạy (25/12/2026) để tái lập. Kết quả: chỉ số 2, 8, 12 → P01, P05, P07. Mỗi số liệu được tìm ngược trong file .txt trích từ PDF gốc, ghi số trang và câu chứa nó; chỉ tính khớp khi tìm thấy ở ít nhất 2 vị trí độc lập (abstract + phần kết quả/bảng).
+- Kết quả kiểm DOI (--online): Giải mã qua api.crossref.org/works/{doi}. 12/15 resolve thành công và khớp tác giả + năm + tạp chí. Ba DOI không truy vấn được (lỗi 4xx, đã thử lại): Peterson 10.1007/s00228-026-04000-2, Liu 10.3389/fpubh.2025.1628493, Dinh 10.3389/fphar.2020.577747. DOI của cả ba in rõ trong chính PDF nên nhiều khả năng đúng, nhưng phải đánh dấu "chưa xác minh online" trong .bib.
+- So sánh với y văn bằng kết quả cuối:
+  Kết quả cuối của dự án: ROC-AUC 0,745 · Brier 0,0666 · calibration slope 0,90 · Sens 80,3% · Spec 55,0% · PPV 12,8% · NPV 97,1% · n = 3.471, 264 ca.
+- Các điểm không công bằng:
+  Định nghĩa kết cục khác nhau theo mức độ nặng.
+  Thiết kế khác nhau.
+  Khoảng tuổi khác nhau.
+  Hệ phân loại thuốc khác nhau.
 ## C. Quản lý dự án
 ### C1. Kế hoạch so với thực tế
 | Việc | Phụ trách | Mốc | Ngày dự kiến (KT2) | Ngày xong | Bằng chứng | Lệch (ngày) + lý do |
