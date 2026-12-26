@@ -174,42 +174,88 @@ Không áp dụng — dự án không dùng git; review được thực hiện t
 | Giai đoạn / lớp ngang | Nhóm đã làm gì | Bằng chứng | Khoảng trống |
 |---|---|---|---|
 | 1. Lập kế hoạch / DMP | | | |
-| 2. Thu thập | | | |
-| 3. Xử lý và làm sạch | | | |
-| 4. Chuẩn hóa | | | |
-| 5. Phân tích và tái lập | | | |
-| 6. FAIR và chia sẻ | | | |
-| 7. Lưu trữ và hủy an toàn | | | |
-| Lớp ngang: quản trị | | | |
-| Lớp ngang: bảo mật, riêng tư | | | |
-| Lớp ngang: pháp lý, đạo đức | | | |
-| Lớp ngang: Data Steward | | | |
+| 2. Thu thập |Không thu thập dữ liệu mới. Tải 3 file .xpt công khai từ CDC/NCHS. Nhóm không tiếp xúc người tham gia nào|Ch. 2 §I.2; SHA-256 ở Phụ lục A1|Không ghi ngày tải, không lưu URL chính xác, checksum chỉ tính hồi tố ngày 24/12/2026 chứ không phải lúc tải|
+| 3. Xử lý và làm sạch |Gộp 3 file trên SEQN; mã hoá kết cục theo skip pattern BAQ010/BAQ020C; loại 107 dòng mã thuốc không dùng được (55555/77777/99999); tách sản phẩm phối hợp thành hoạt chất; làm tròn tuổi (lỗi định dạng 5e-79); loại 15 người thiếu dữ liệu; phân tích complete-case, không nội suy|nhanes_pipeline.py hàm load()/build(); assert tại dòng 141, 204, 205, 207|Nhật ký làm sạch không lưu file. Báo cáo chưa có bảng cohort flow|
+| 4. Chuẩn hóa |Tên thuốc do NCHS chuẩn hoá sẵn về tên gốc. Nhóm tự gán 15 lớp FRID bằng danh sách từ khoá; ACB theo thang 2012; luật hard-stop theo Beers 2023|FRID_CLASSES trong nhanes_pipeline.py; ACB trong acb_score.py; hard_stops.py|Không dùng từ vựng chuẩn (Multum / ATC / RxNorm) dù file RXQ_DRUG đã có sẵn phân loại Multum|
+| 5. Phân tích và tái lập |11 script Python, seed cố định, chạy lại từ thư mục sạch cho checksum trùng khớp hoàn toàn trong 88 giây|Phụ lục A1 (checksum), A3 (lệnh + môi trường); ablation_study.csv|Không có requirements.txt, không có README, không có quản lý phiên bản|
+| 6. FAIR và chia sẻ |Dữ liệu nguồn vốn đã FAIR (CDC công khai). references.bib có 19 entry, 12 DOI đã kiểm online|Phụ lục I.3 (bảng FAIR); references.bib|Mã nguồn và danh sách lớp thuốc chưa công bố. Sản phẩm của nhóm không có DOI|
+| 7. Lưu trữ và hủy an toàn |File nằm trong một thư mục phân chia rõ ràng của từng thành viên|Code + Dataset|Hạn chế backup, kho lưu trữ, không thời hạn, không quy trình huỷ. hard_stop_log.csv tích luỹ vô thời hạn, không ai dọn|
+| Lớp ngang: quản trị |Thành viên MSSV 202414856 quản trị chính dự án|commit|Quy trình duyệt thay đổi chưa thống nhất|
+| Lớp ngang: bảo mật, riêng tư |Dữ liệu NHANES đã khử định danh và công khai → rủi ro bằng không ở mức dữ liệu nguồn|Phụ lục III; SEQN chỉ là số thứ tự khảo sát|Dữ liệu nghiên cứu thì an toàn, nhưng công cụ thì không. Nếu bất kỳ ai chạy chương trình với dữ liệu bệnh nhân thật, file log lập tức trở thành dữ liệu sức khoẻ cá nhân, trong khi không có mã hoá, không kiểm soát truy cập, không thời hạn xoá, và không cảnh báo nào trong code.|
+| Lớp ngang: pháp lý, đạo đức |Dữ liệu thuộc phạm vi công cộng Hoa Kỳ|Phụ lục III|Thiếu 4 mục: disclaimer bắt buộc của NCHS; xác nhận Terms of Use của thang ACB (© Regenstrief); giấy phép Multum nếu dùng RXQ_DRUG; nêu phê duyệt của NCHS Ethics Review Board|
+| Lớp ngang: Data Steward |Cả hai thành viên đồng chịu trách nhiệm| | |
 ### D2. DMP rút gọn (≤ 2 trang)
-1. Loại dữ liệu:
-2. Công cụ, phần mềm, mã nguồn:
-3. Chuẩn dữ liệu:
-4. Bảo tồn, kho lưu trữ, thời hạn:
-5. Truy cập, tái sử dụng, quyền riêng tư:
+1. Loại dữ liệu:    Đầu vào: DEMO_B.xpt, BAQ_B.xpt, RXQ_RX_B.xpt (NHANES 2001–2002, ~7 MB, định dạng SAS transport)
+                    Phái sinh: 1 bảng cấp cá nhân (3.471 × 101), 9 bảng kết quả CSV, 6 hình PNG, 1 mô hình .joblib
+                    Nhật ký vận hành: hard_stop_log.csv (sinh khi dùng chương trình dự đoán)
+2. Công cụ, phần mềm, mã nguồn: Python 3.13.18 với numpy 2.5.3, pandas 3.0.5, scikit-learn 1.9.1, scipy 1.18.1, statsmodels 0.15.0, joblib 1.6.0, matplotlib; tuỳ chọn xgboost và interpret cho phần so sánh mô hình. 11 script, mỗi script một nhiệm vụ, dùng chung nhanes_pipeline.py làm module.
+3. Chuẩn dữ liệu: Dữ liệu: codebook NHANES, khoá liên kết SEQN
+                  Báo cáo: TRIPOD+AI; đánh giá sai lệch: PROBAST+AI; trích dẫn: BibTeX
+4. Bảo tồn, kho lưu trữ, thời hạn:  Dữ liệu gốc không cần lưu trữ: CDC duy trì vĩnh viễn và miễn phí. Chỉ cần lưu URL, ngày tải và SHA-256.
+                                    Mã nguồn + kết quả: repo GitHub riêng tư trong thời gian học, công khai sau khi chấm.
+                                    Thời hạn giữ: 5 năm.
+5. Truy cập, tái sử dụng, quyền riêng tư: Dữ liệu nguồn: công khai, không hạn chế, không cần thoả thuận sử dụng.
+                                          Không có dữ liệu bệnh nhân thật trong bất kỳ giai đoạn nào.
+                                          Giới hạn sử dụng: chương trình dự đoán là nguyên mẫu nghiên cứu, chưa kiểm chứng ngoại vi, không được dùng cho quyết định lâm sàng.
+                                          Kèm disclaimer của NCHS: mọi phân tích, diễn giải và kết luận thuộc về nhóm tác giả, không thuộc NCHS — cơ quan này chỉ chịu trách nhiệm về dữ liệu gốc.
 6. Giám sát thực hiện:
+|Kiểm cái gì|Bằng cách nào|
+|---|---|
+|Checksum dữ liệu nguồn|sha256sum nhanes/*.xpt đối chiếu Phụ lục A1|
+|Pipeline tái lập được|Chạy lại từ thư mục sạch, so checksum đầu ra|
+|DOI trong .bib còn resolve|curl api.crossref.org/works/{doi}|
+|hard_stop_log.csv không chứa dữ liệu thật|Mở xem rồi xoá|
+|Số liệu trong báo cáo khớp output|Đối chiếu từng con số với CSV|
+
 ### D3. Protocol – DMP – CRF và từ điển dữ liệu
 | Vai trò | Tài liệu của nhóm (đường dẫn) |
 |---|---|
-| Protocol | |
-| DMP | |
-| CRF / bảng biến | |
+| Protocol |Không có. Gần nhất là Chương 2 §I (Phương pháp), viết sau khi phân tích xong|
+| DMP |Mục D2 ở trên, lập hồi tố 26/12/2026.|
+| CRF / bảng biến |CRF: không áp dụng — dữ liệu thứ cấp, nhóm không thu thập dữ liệu mới nên không có phiếu thu thập. Tương đương: codebook NHANES (BAQ_B, DEMO_B, RXQ_RX_B) + từ điển biến bên dưới.|
+
 | Tên biến | Định nghĩa | Kiểu | Đơn vị | Miền giá trị / mã hóa | Có tại T0? | Nguồn (cột/thẻ gốc) | % thiếu |
 |---|---|---|---|---|---|---|---|
+|fall|Có khó khăn với việc ngã trong 12 tháng qua|nhị phân|—|0 = không, 1 = có|Hồi tưởng 12 th. trước T0|BAQ010 + BAQ020C|0 (sau lọc)|
+|age|Tuổi tại thời điểm sàng lọc|liên tục|năm	40–85; 85 = top-code|Có|RIDAGEYR|0|
+|male|Giới tính nam|nhị phân|—|0 = nữ, 1 = nam|Có|RIAGENDR (1 = nam)|0|
+|n_rx|Số thuốc kê đơn khác nhau dùng trong 1 tháng qua|đếm|thuốc|0–15; trung vị 2; TB 2,40|30 ngày trước T0|RXD240B (đếm nunique)|0|
+|weight|Trọng số phỏng vấn mẫu đầy đủ|liên tục|—|> 0|Có|WTINT2YR|0|
+|rx_use|Có dùng thuốc kê đơn trong 1 tháng qua|nhị phân|—|1 = có, 2 = không (7/9 → loại)|30 ngày trước T0|RXD030|0 (sau lọc)|
+|cycle|Chu kỳ khảo sát|chuỗi|—|"2001-2002"|—|Tên file nguồn|0|
+|BAQ060C|Tự báo mất thăng bằng do thuốc|phân loại|—|3 = do dùng thuốc|Hồi tưởng|BAQ060C|96,2 % — thiếu theo thiết kế|
 ### D4. Truy vết nguồn gốc
 - Sơ đồ luồng số lượng (n bệnh nhân / n mẫu):
+|Bước|n|Mất|Lí do|
+|---|---|---|---|
+|Toàn bộ người tham gia NHANES 2001–2002|11.039|||
+|Tuổi ≥ 40|3.486|−7.553|Bộ câu hỏi thăng bằng chỉ hỏi người 40+|
+|Trả lời bộ câu hỏi thăng bằng|3.486|0|Trùng khít với tiêu chí tuổi|
+|Biết kết cục ngã|3.477|−9|4 thiếu BAQ010 + 3 trả lời 7/9 + 2 BAQ020C 7/9|
+|Biết tình trạng dùng thuốc (cỡ mẫu phân tích)|3.471|−6|RXD030 = 7/9 hoặc thiếu|
+|Số ca ngã|264 (7,6 %)||5,7 % sau hiệu chỉnh trọng số|
 - Phiên bản + checksum (so với KT2 C1):
+|File|SHA-256|
+|---|---|
+|DEMO_B.xpt|6458dc2307cee244ab6ba26f70ec78c7b842ffc68e668bc43f0ab6b9737937d9|
+|BAQ_B.xpt|1b2df48cc8d48074ba9a29cc15323ed8981843be78d0f34db4095cf40e8d4d84|
+|RXQ_RX_B.xpt|221450bde49dbcf22383b7d9df04bf9beddb62e4e363fb4ff7c63e484129ef40|
+
 | Quyết định làm sạch | Số mẫu bị ảnh hưởng | file:dòng | Lý do |
 |---|---|---|---|
+|Làm tròn tuổi (SAS lưu số 0 thành ~5e-79)|569 người|nhanes_pipeline.py:131|Lỗi định dạng SAS transport; không làm tròn thì lọc tuổi sai|
+|Mã kết cục theo skip pattern|3.486 → 3.477|nhanes_pipeline.py:145|BAQ020C chỉ hỏi khi BAQ010 = 1; coi thiếu là "không ngã" sẽ gán sai 2.564 người|
+|Loại mã thuốc 55555/77777/99999|107 dòng / 60 người trong cohort|nhanes_pipeline.py:156–157|Không xác định được hoạt chất → không gán lớp được|
+|Tách thuốc phối hợp theo ;|1.328 dòng|nhanes_pipeline.py:81–82|NCHS liệt kê hoạt chất theo thứ tự ABC, ngăn bằng ;|
+|Loại người không rõ tình trạng dùng thuốc|6 người|nhanes_pipeline.py:176|RXD030 = 7/9 → không phân biệt được "không dùng" với "không biết"|
+|Loại vestibular_suppressant khỏi mô hình|29 người mang cờ này|nhanes_pipeline.py:76|Meclizine/dimenhydrinate được kê để điều trị chóng mặt → nhân quả ngược|
+|Trọng số: dùng WTINT2YR, không dùng WTINT4YR|toàn bộ 3.471|nhanes_pipeline.py:135–140|Quy tắc NCHS: trọng số 4 năm chỉ hợp lệ khi có cả 1999–2000 và 2001–2002|
 ### D5. Lỗi thượng nguồn
-- Lỗi:
-- Phát hiện ở đâu, khi nào:
-- Gốc ở giai đoạn:
-- Chi phí sửa:
-- Mục DMP lẽ ra đã chặn:
+- Lỗi: Mã nguồn áp dụng trọng số 4 năm (WTINT4YR) cho bất kỳ tổ hợp nào có từ 2 chu kỳ trở lên. Theo quy tắc NCHS, trọng số 4 năm chỉ hợp lệ khi tập dữ liệu chứa đồng thời 1999–2000 và 2001–2002. Nếu ai đó gộp 2001–2002 với 2003–2004, mọi con số có trọng số — bao gồm tỷ lệ ngã 5,7 % — đều sai.
+- Phát hiện ở đâu, khi nào: Trong đợt tự kiểm tra tháng 12/2026, khi rà lại build() đối chiếu với NHANES Analytic Guidelines. Không phải do test phát hiện — dự án không có test nào.
+- Gốc ở giai đoạn: Giai đoạn 1 (lập kế hoạch). Quy tắc này nằm sẵn trong tài liệu cdc_21305_DS1.pdf mà nhóm đã tải về nhưng chỉ đọc sau khi code đã chạy.
+- Chi phí sửa: Nhỏ về mặt kỹ thuật — 6 dòng code, chạy lại 88 giây. Nhưng để chắc chắn phải rà lại toàn bộ con số có trọng số trong báo cáo.
+- Mục DMP lẽ ra đã chặn: Mục 3 (Chuẩn dữ liệu) — nếu DMP buộc ghi "trước khi viết code, đọc và tóm tắt tài liệu phân tích chính thức của nguồn dữ liệu; liệt kê mọi quy tắc về trọng số, mã đặc biệt và skip pattern", lỗi này không thể xảy ra.
 
 ## E. Tổng hợp và tự thẩm định
 ### E1. Chuỗi lập luận
