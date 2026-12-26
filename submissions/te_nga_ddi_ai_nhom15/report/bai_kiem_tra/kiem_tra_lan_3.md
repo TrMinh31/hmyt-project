@@ -27,7 +27,7 @@
 |Phân tích khám phá|nhanes_eda.py|3 file .xpt|6 bảng CSV + 6 hình PNG trong eda_output/|---|Đạt|
 |So sánh 7 mô hình|model_benchmark.py|3 file .xpt|model_benchmark.csv|---|Minh|
 |Huấn luyện mô hình cuối|train_fall_model.py|3 file .xpt|fall_risk_model.joblib|---|Minh|
-|Hiệu chuẩn|calibration_check.py|3 file .xpt|calibration_metrics.csv; calibration_curve.png	|---|Minh|
+|Hiệu chuẩn|calibration_check.py|3 file .xpt|calibration_metrics.csv; calibration_curve.png	|---|Đạt|
 |Chọn ngưỡng|threshold_tuning.py|3 file .xpt|threshold_results.csv|---|Đạt|
 |Luật hard-stop|hard_stops.py|Danh sách thuốc|hard_stop_log.csv|---|Đạt|		
 |Chương trình dự đoán|predict_fall_risk.py|.joblib + nhập liệu|_predictions.csv|---|Minh|
@@ -128,10 +128,18 @@ Không áp dụng — dự án không dùng git; review được thực hiện t
 ### C1. Kế hoạch so với thực tế
 | Việc | Phụ trách | Mốc | Ngày dự kiến (KT2) | Ngày xong | Bằng chứng | Lệch (ngày) + lý do |
 |---|---|---|---|---|---|---|
+|Hoàn thành phê duyệt y văn (>=10 bài)|Minh + Đạt|M1|Tuần 3|Tuần 3|Review paper|Hoàn thành đúng hạn|
+|Hoàn tất EDA và tiền xử lí dữ liệu|Đạt|M2|Tuần 6|Tuần 6|nhanes_model_dataset.csv|Hoàn thành đúng hạn|
+|Phát triển đánh giá model baseline|Minh|M3|Tuần 10|Tuần 12|model.benchmark.py|2 tuần (kết hợp hoàn thành với mục tiêu M4|
+|Hoàn thiện model cuối và tinh chỉnh siêu tham số|Minh|M4|Tuần 12|Tuần 12|train_fall_model.py; fall_risk_model.joblib|Hoàn thành đúng hạn|
+|Diễn giải model|Minh + Đạt|M5|Tuần 14|Tuần 15|Group15_Appendix.docx TRIPOD+AI #16|1 tuần (Hoàn thiện cùng report)|
+|Đánh giá cuối cùng, hiệu chỉnh, hoàn thiện báo cáo|Đạt|M6|Tuần 15|Tuần 15|calibration_check.py, các report|Hoàn thành đúng hạn|
 ### C2. Kỷ luật Git
 | Nhánh | Có? | SHA cuối |
 |---|---|---|
-- Issue báo cáo tuần: … / … tuần
+|gd5-proposed-model|Có|---|
+|gd6-evaluation-xai|Có|---|
+- Issue báo cáo tuần: 2 / 15 tuần
 - Commit đúng quy ước: …% (lệnh đếm: …)
 - Commit theo thành viên (alias):
 ### C3. Vai trò và đóng góp
