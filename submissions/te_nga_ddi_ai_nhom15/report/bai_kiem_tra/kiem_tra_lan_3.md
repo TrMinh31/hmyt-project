@@ -51,7 +51,8 @@
   python train_fall_model.py  --data nhanes      # -> fall_risk_model.joblib
   python calibration_check.py                    
   python threshold_tuning.py  --data nhanes      
-  python acb_score.py         --data nhanes      
+  python ablation_study.py    --data nhanes
+  python acb_score.py         --data nhanes    
   python model_benchmark.py                      
   python predict_fall_risk.py                    
 - Môi trường (Python, requirements, seed, phần cứng, thời gian chạy): Python 3.13.18. Requirement: numpy / pandas / scikit-learn	2.5.3 / 3.0.5 / 1.9.1, scipy / statsmodels / joblib	1.18.1 / 0.15.0 / 1.6.0. Seed: Cố định trong code: random_state=0…4 (train_fall_model.py:56–57), random_state=0…2 (model_benchmark.py). Không có seed truyền qua dòng lệnh. Phần cứng:	2 nhân CPU, 7 GB RAM, không GPU. Tổng thời gian chạy: 88 giây cho cả 7 script
@@ -128,28 +129,44 @@ Không áp dụng — dự án không dùng git; review được thực hiện t
 ### C1. Kế hoạch so với thực tế
 | Việc | Phụ trách | Mốc | Ngày dự kiến (KT2) | Ngày xong | Bằng chứng | Lệch (ngày) + lý do |
 |---|---|---|---|---|---|---|
-|Hoàn thành phê duyệt y văn (>=10 bài)|Minh + Đạt|M1|Tuần 3|Tuần 3|Review paper|Hoàn thành đúng hạn|
-|Hoàn tất EDA và tiền xử lí dữ liệu|Đạt|M2|Tuần 6|Tuần 6|nhanes_model_dataset.csv|Hoàn thành đúng hạn|
-|Phát triển đánh giá model baseline|Minh|M3|Tuần 10|Tuần 12|model.benchmark.py|2 tuần (kết hợp hoàn thành với mục tiêu M4|
+|Hoàn thành phê duyệt y văn (>=10 bài)|Minh|M1|Tuần 3|Tuần 3|Review paper|Hoàn thành đúng hạn|
+|Hoàn tất EDA và tiền xử lí dữ liệu|Đạt|M2|Tuần 6|Tuần 12|nhanes_model_dataset.csv|6 tuần (thay đổi hoàn toàn dataset)|
+|Phát triển đánh giá model baseline|Minh + Đạt|M3|Tuần 10|Tuần 12|model.benchmark.py|2 tuần (kết hợp hoàn thành với mục tiêu M4)|
 |Hoàn thiện model cuối và tinh chỉnh siêu tham số|Minh|M4|Tuần 12|Tuần 12|train_fall_model.py; fall_risk_model.joblib|Hoàn thành đúng hạn|
-|Diễn giải model|Minh + Đạt|M5|Tuần 14|Tuần 15|Group15_Appendix.docx TRIPOD+AI #16|1 tuần (Hoàn thiện cùng report)|
+|Thí nghiệm cắt bỏ và diễn giải model|Minh + Đạt|M5|Tuần 14|Tuần 15|ablation_study; Group15_Appendix.docx TRIPOD+AI #16|1 tuần (Hoàn thiện cùng report)|
 |Đánh giá cuối cùng, hiệu chỉnh, hoàn thiện báo cáo|Đạt|M6|Tuần 15|Tuần 15|calibration_check.py, các report|Hoàn thành đúng hạn|
 ### C2. Kỷ luật Git
 | Nhánh | Có? | SHA cuối |
 |---|---|---|
-|gd5-proposed-model|Có|---|
-|gd6-evaluation-xai|Có|---|
+|gd5-proposed-model|Có|f80457794b2a8bdb9a7870c1150c9e074dd4c4c1|
+|gd6-evaluation-xai|Có|d92bccbafefd3279af8b358f2086b863e4c1a144|
 - Issue báo cáo tuần: 2 / 15 tuần
-- Commit đúng quy ước: …% (lệnh đếm: …)
-- Commit theo thành viên (alias):
+- Commit đúng quy ước: …% (lệnh đếm: 35)
+- Commit theo thành viên (alias): Minh
 ### C3. Vai trò và đóng góp
 | Vai trò CRediT | MSSV/alias | Sản phẩm chính | Bằng chứng | Khác KT1? |
 |---|---|---|---|---|
+|Trần Quang Minh|202414856|nhanes.pipeline.py; model_benchmark.py; train_fall_model.py; predict_fall_risk.py|Mục phụ trách, bản đồ pipeline|---|
+|Lê Huy Đạt|202414856|nhanes_eda.py; calibration_check.py; threshold_tuning.py; hard_stop.py|Mục phụ trách, bản đồ pipeline|---|
 ### C4. Rủi ro và nhật ký quyết định
 | Rủi ro (KT2 B5) | Điều đã xảy ra | Cách xử lý | Bằng chứng |
 |---|---|---|---|
+|Dataset (MIMIC-IV DEMO) chỉ ghi nhận 100 record bệnh nhân|Quá ít dữ liệu để train model|Chuyển hoàn toàn sang bộ dữ liệu NHANES (>3000 người)|Dataset|
+|Chưa có đầu ra đánh giá model|Không có cách để xác minh hiệu suất model|So sánh hiệu suất giữa các model khác nhau và lựa chọn cho model cuối cùng|model_benchmark.py; train_fall_model.py|
+|Không có kết quả cắt bỏ|Khó xác minh được ảnh hưởng của từng đầu vào cho tỉ lệ té ngã|Tiến hành thí nghiệm cắt bỏ, đối chiếu so sánh kết quả cắt bỏ|ablation_study.py|
+|Nguồn và định nghĩa high_fall_risk không được ghi nhận trong CSV|Không xác định rõ ràng ngưỡng quyết định nguy cơ cao té ngã|Thêm tính năng phân ngưỡng tỉ lệ nguy cơ té ngã|threshold_tuning.py|
+|Công thức cho fall_risk_score chưa được ghi nhận|Không xác định rõ ràng công thức được sử dụng tính điểm té ngã|Liệt công thức tính điểm té ngã rõ ràng trong report|Group 15 - Report.docx|
+|Phương pháp tính ACB không được ghi nhận trong dataset được xử lí|Không xác định rõ ràng công thức tính điểm ACB trong chương trình|Lập công thức tính điểm ACB, chỉ giữ lại bảng các thông số, không sử dụng làm kết quả xác định|acb_score.py|
+
+
 | Ngày | Quyết định | Phương án đã cân nhắc | Lý do chọn | Bằng chứng |
 |---|---|---|---|---|
+|10/11|Thay đổi hoàn toàn dataset thành NHANES 2001-2002|Dữ liệu MIMIC-IV DEMO quá ít để sử dụng|Dataset NHANES 2001-2002|
+|18/11|Tiến hành so sánh các model khác nhau nhằm lựa chọn model hiệu quả nhất|Đối chiếu 6 model, chọn Logistic Regression L2|ROC-AUC không quá chênh lệnh giữa các model, chọn model dễ sử dụng nhất|model_benchmark.py; train_fall_model.py|
+|20/11|Thêm tính năng phân ngưỡng tỉ lệ nguy cơ té ngã|Chọn threshold ở mức 0.054 (default 0.5)|Đẩy Recall lên 80% (kết quả 80.3%)|threshold_tuning.py|
+|20/11|Lập công thức tính điểm ACB, chỉ giữ lại bảng các thông số, không sử dụng làm kết quả xác định|Chuyển từ tính nguy cơ té ngã bằng điểm ACB thành tính điểm tỉ lệ thuần|Điểm ACB không quá ảnh hưởng đến kết quả té ngã được ghi nhận|acb_score.py|
+|25/11|Tiến hành thí nghiệm cắt bỏ, đối chiếu so sánh kết quả cắt bỏ|---|So sánh mối quan hệ của nhiều thông số khác nhau với điểm té gã|ablation_study.py|
+|30/11|Liệt công thức tính điểm té ngã rõ ràng trong report|---|Hoàn thiện đầy đủ methodology|Group 15 - Final Report.docx|
 - Rủi ro còn lại đến Final:
 
 ## D. Quản lý dữ liệu nghiên cứu
