@@ -161,7 +161,7 @@ Không áp dụng — dự án không dùng git; review được thực hiện t
 
 | Ngày | Quyết định | Phương án đã cân nhắc | Lý do chọn | Bằng chứng |
 |---|---|---|---|---|
-|10/11|Thay đổi hoàn toàn dataset thành NHANES 2001-2002|Dữ liệu MIMIC-IV DEMO quá ít để sử dụng|Dataset NHANES 2001-2002|
+|10/11|Thay đổi hoàn toàn dataset|Chuyển sang bộ dữ liệu NHANES 2001-2002 (n>3000)|Dữ liệu MIMIC-IV DEMO quá ít để sử dụng|Dataset NHANES 2001-2002|
 |18/11|Tiến hành so sánh các model khác nhau nhằm lựa chọn model hiệu quả nhất|Đối chiếu 6 model, chọn Logistic Regression L2|ROC-AUC không quá chênh lệnh giữa các model, chọn model dễ sử dụng nhất|model_benchmark.py; train_fall_model.py|
 |20/11|Thêm tính năng phân ngưỡng tỉ lệ nguy cơ té ngã|Chọn threshold ở mức 0.054 (default 0.5)|Đẩy Recall lên 80% (kết quả 80.3%)|threshold_tuning.py|
 |20/11|Lập công thức tính điểm ACB, chỉ giữ lại bảng các thông số, không sử dụng làm kết quả xác định|Chuyển từ tính nguy cơ té ngã bằng điểm ACB thành tính điểm tỉ lệ thuần|Điểm ACB không quá ảnh hưởng đến kết quả té ngã được ghi nhận|acb_score.py|
