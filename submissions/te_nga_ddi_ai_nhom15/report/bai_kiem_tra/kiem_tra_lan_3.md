@@ -12,7 +12,7 @@
 | Bài toán (quần thể, X, Y) | KT1 Phần I |Dự báo nguy cơ ngã từ tương tác thuốc–thuốc ở người dùng nhiều thuốc|Quần thể, X và Y giữ đúng. Quần thể: người Hoa Kỳ ≥ 40 tuổi, NHANES 2001–2002, n = 3.471. X: tuổi, giới, số thuốc, 15 cờ lớp FRID, tiền sử té ngã (hạn chế 12 tháng trước T0)|train_fall_model.py - FEATURES; pair_interactions.csv; ablation_study.csv - drug-class pair terms|
 | Metric chính + lý do FP/FN | KT1 Phần I | |Đã hoàn thành. Metric chính ROC-AUC = 0,7460 (sd 0,0030). Phụ: PR-AUC 0,1961; Brier 0,0666 so với tham chiếu 0,0703; BSS +0,052. Lý do FP/FN: ngưỡng đặt ở độ nhạy 80 % — chấp nhận dương tính giả để tránh bỏ sót.|calibration_metrics.csv, threshold_results.csv|
 | Gap G1 | KT1 II.2 / KT2 A3 |Các mô hình hiện có chưa xử lý tương tác thuốc–thuốc / gánh nặng đa dược|Không cặp thuốc nào có ý nghĩa sau hiệu chỉnh Bonferroni.|pair_interactions.csv; model_benchmark.csv|
-| Baseline | KT1 II.2 |liu2025predicting|ã làm, kết quả bất lợi cho mô hình đầy đủ. Baseline nhân khẩu học (tuổi + giới) = 0,6876. Thêm chỉ số lượng thuốc → 0,7389. Thêm cả 15 cờ lớp -> 0,7459, tức + 0,0070 và nằm trong nhiễu|Thang baseline đầy đủ ở bảng dưới. ablation_study.csv dòng - ALL drug classes|
+| Baseline | KT1 II.2 |liu2025predicting|Đã làm, kết quả bất lợi cho mô hình đầy đủ. Baseline nhân khẩu học (tuổi + giới) = 0,6876. Thêm chỉ số lượng thuốc → 0,7389. Thêm cả 15 cờ lớp -> 0,7459, tức + 0,0070 và nằm trong nhiễu|Thang baseline đầy đủ ở bảng dưới. ablation_study.csv dòng - ALL drug classes|
 | Cách chia tập / leakage | KT1 Phần IV |5 fold có lặp|Hoàn thành một phần — còn 1 rò rỉ đã biết, đã định lượng, chưa sửa. StratifiedKFold 5 fold có lặp (5×5 mô hình chính, 10×5 ablation, 3×5 benchmark). Chuẩn hóa nằm trong Pipeline nên fit riêng từng fold.|train_fall_model.py:62 (thr[np.where(tpr >= args.recall_target)[0][0]]).|
 | Giảm nguy cơ PROBAST+AI | KT2 C3 |Kiểm định ngoại vi trên cohort có thứ tự thời gian, ước lượng có trọng số khảo sát, hiệu chỉnh bệnh đồng mắc|Việc đã làm từ KT2 tới nay là đo đạc, không phải giảm nguy cơ|§E2. Đã làm: định lượng rò rỉ ngưỡng, KTC bootstrap 1.000 lần cho ΔAUC, xác nhận tái lập|
 ### 0.2. Sổ thay đổi và đính chính
@@ -143,7 +143,7 @@ Không áp dụng — dự án không dùng git; review được thực hiện t
 | Nhánh | Có? | SHA cuối |
 |---|---|---|
 |gd5-proposed-model|Có|f80457794b2a8bdb9a7870c1150c9e074dd4c4c1|
-|gd6-evaluation-xai|Có|d92bccbafefd3279af8b358f2086b863e4c1a144|
+|gd6-evaluation-xai|Có|a2fea9d5db9d048738deb84965da38dcb729dfe7|
 - Issue báo cáo tuần: 2 / 15 tuần
 - Commit đúng quy ước: …% (lệnh đếm: 35)
 - Commit theo thành viên (alias): Minh
