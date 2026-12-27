@@ -1,22 +1,26 @@
 # Bài kiểm tra lần 3 — <mã nhóm> — <topic_slug>
 - Fork: <URL> · Nhánh: <gd6-evaluation-xai | gd7-ieee-paper>
 - Thành viên (MSSV hoặc alias) và vai trò:
-- SHA nộp KT2: <40 ký tự> · Link KT1 trên Drive: <link>
+  202414856: Quản lí phát triển code, nghiên cứu lí thuyết ML. Phụ trách report word.
+  202414831: Phân tích tổng hợp y văn, thực hiện data analysis và debug. Phụ trách report slide.
+- SHA nộp KT2: <27eb7122d1f237688093ae15f971ca2b623e8ad3> · Link KT1 trên Drive: <link>
 
 ## 0. Nối Bài kiểm tra 1 và 2
 ### 0.1. Truy vết cam kết
 | Cam kết | Nguồn (KT1 mục… / KT2 mục…) | Nội dung đã cam kết | Hiện trạng | Bằng chứng |
 |---|---|---|---|---|
-| Bài toán (quần thể, X, Y) | KT1 Phần I | | | |
-| Metric chính + lý do FP/FN | KT1 Phần I | | | |
-| Gap G1 | KT1 II.2 / KT2 A3 | | | |
-| Baseline | KT1 II.2 | | | |
-| Cách chia tập / leakage | KT1 Phần IV | | | |
-| Giảm nguy cơ PROBAST+AI | KT2 C3 | | | |
+| Bài toán (quần thể, X, Y) | KT1 Phần I |Dự báo nguy cơ ngã từ tương tác thuốc–thuốc ở người dùng nhiều thuốc|Quần thể, X và Y giữ đúng. Quần thể: người Hoa Kỳ ≥ 40 tuổi, NHANES 2001–2002, n = 3.471. X: tuổi, giới, số thuốc, 15 cờ lớp FRID, tiền sử té ngã (hạn chế 12 tháng trước T0)|train_fall_model.py - FEATURES; pair_interactions.csv; ablation_study.csv - drug-class pair terms|
+| Metric chính + lý do FP/FN | KT1 Phần I | |Đã hoàn thành. Metric chính ROC-AUC = 0,7460 (sd 0,0030). Phụ: PR-AUC 0,1961; Brier 0,0666 so với tham chiếu 0,0703; BSS +0,052. Lý do FP/FN: ngưỡng đặt ở độ nhạy 80 % — chấp nhận dương tính giả để tránh bỏ sót.|calibration_metrics.csv, threshold_results.csv|
+| Gap G1 | KT1 II.2 / KT2 A3 |Các mô hình hiện có chưa xử lý tương tác thuốc–thuốc / gánh nặng đa dược|Không cặp thuốc nào có ý nghĩa sau hiệu chỉnh Bonferroni.|pair_interactions.csv; model_benchmark.csv|
+| Baseline | KT1 II.2 |liu2025predicting|ã làm, kết quả bất lợi cho mô hình đầy đủ. Baseline nhân khẩu học (tuổi + giới) = 0,6876. Thêm chỉ số lượng thuốc → 0,7389. Thêm cả 15 cờ lớp -> 0,7459, tức + 0,0070 và nằm trong nhiễu|Thang baseline đầy đủ ở bảng dưới. ablation_study.csv dòng - ALL drug classes|
+| Cách chia tập / leakage | KT1 Phần IV |5 fold có lặp|Hoàn thành một phần — còn 1 rò rỉ đã biết, đã định lượng, chưa sửa. StratifiedKFold 5 fold có lặp (5×5 mô hình chính, 10×5 ablation, 3×5 benchmark). Chuẩn hóa nằm trong Pipeline nên fit riêng từng fold.|train_fall_model.py:62 (thr[np.where(tpr >= args.recall_target)[0][0]]).|
+| Giảm nguy cơ PROBAST+AI | KT2 C3 |Kiểm định ngoại vi trên cohort có thứ tự thời gian, ước lượng có trọng số khảo sát, hiệu chỉnh bệnh đồng mắc|Việc đã làm từ KT2 tới nay là đo đạc, không phải giảm nguy cơ|§E2. Đã làm: định lượng rò rỉ ngưỡng, KTC bootstrap 1.000 lần cho ΔAUC, xác nhận tái lập|
 ### 0.2. Sổ thay đổi và đính chính
 | # | Thay đổi / đính chính | So với (KT1/KT2, mục) | Lý do | Bằng chứng (SHA, file) |
 |---|---|---|---|---|
-
+|1| Thay đổi bộ dữ liệu từ MIMIC-IV DEMO sang NHANES|KT1 III.1/KT2 C1|Bộ dữ liệu MIMIC-IV DEMO không đủ để luyện ML, bộ dữ liệu đầy đủ MIMIC-IV không truy cập được|Dataset|
+|2| Thay đổi vai trò và phụ trách của các thành viên|KT2| Linh hoạt vai trò giữa thành viên, giúp 2 người có góc nhìn và sự hiểu biết bao quát hơn về dự án.|KT3|
+|3| Ngưng áp dụng chỉ số ACB làm thang đo chính trong dự đoán nguy cơ té ngã bằng đa dược trị|KT1 I.1|Vẫn giữ lại công thức tính ACB từ các loại thuốc, nhưng điểm ACB không có quan hệ sâu sắc với nguy cơ té ngã -> Chỉ sử dụng làm một thông số tham khảo.|train_fall_model.py; acb_score.py|
 ## A. Pipeline end-to-end và tái lập
 ### A1. Bản đồ pipeline
 (chèn sơ đồ Mermaid ở đây)
@@ -261,18 +265,25 @@ Không áp dụng — dự án không dùng git; review được thực hiện t
 ### E1. Chuỗi lập luận
 | Câu hỏi (KT1) | Gap | Phương pháp | Kết quả (metric chính, 95% CI) | Hạn chế |
 |---|---|---|---|---|
-- Kết quả có trả lời câu hỏi lâm sàng ở KT1 không:
+|Cần có hệ thống hỗ trợ quyết định dự đoán tích hợp. Các nghiên cứu hiện có cho thấy mối liên hệ giữa các yếu tố liên quan đến thuốc và té ngã, nhưng cần nghiên cứu thêm để đánh giá khả năng dự đoán bằng máy học tích hợp kết hợp với phát hiện tương tác thuốc dựa trên quy tắc.|Tất cả những model học máy dự đoán dùng tổ hợp thuốc, chưa model nòa tích hợp rule-based hard-stop|Cài đặt hard-stop dành cho những tổ hợp thuốc nguy hiểm|BEERS_3PLUS_CNS loại 251 người; OPIOID_BENZODIAZEPINE 120 người; OPIOID_GABAPENTINOID 43 người; BEERS_2PLUS_ANTICHOLINERGIC 95 người|Không thể bao quát tất cả tổ hợp thuốc nguy hiểm|
+|Đánh giá rủi ro liên quan đến thuốc còn chưa đầy đủ.|Các phương pháp hiện tại thường đánh giá riêng biệt tình trạng sử dụng nhiều thuốc (polypharmacy), các thuốc gây nguy cơ té ngã (FRIDs) hoặc gánh nặng kháng cholinergic (ACB).|Tích hợp các khía cạnh này cùng với các tương tác thuốc-thuốc có ý nghĩa lâm sàng.|15 class thuốc khác nhau ghép thành vô số các tổ hợp thuốc (theo cặp), so sánh nguy cơ té ngã giữa các tổ hợp|Do tính hạn chế của bộ dữ liệu, chỉ có thể đưa kết luận từ các tổ hợp thuốc thay vì trực tiếp dự đoán nguy cơ té ngã|
+
+- Kết quả có trả lời câu hỏi lâm sàng ở KT1 không: Có, đã tìm cách để tích hợp rule-based hard-stop vào model ML phân tích dựa trên tổ hợp thuốc-thuốc và đa dược trị.
 ### E2. PROBAST+AI lần 2
 | Miền | Nguy cơ ở KT2 | Nguy cơ hiện nay | Lý do thay đổi | Bằng chứng |
 |---|---|---|---|---|
-| Người tham gia và nguồn dữ liệu | | | | |
-| Biến dự báo | | | | |
-| Kết cục | | | | |
-| Phân tích | | | | |
+| Người tham gia và nguồn dữ liệu |Cao|Thấp|Nguồn dữ liệu thay đổi từ MIMIC-IV DEMO thành NHANES với số người tham gia cao hơn, hiệu dụng cho ML hơn|Dataset|
+| Biến dự báo |Cao|Cao||nhanes_pipeline.py:157 mâu thuẫn codebook RXQ — mã 55555 được NCHS tính là một đơn thuốc nhưng bị loại khỏi n_rx. Codebook xác nhận file RXQ_DRUG có sẵn phân loại Multum nhưng không dùng. Ablation: bỏ 9 lớp không-CNS làm AUC tăng 0,7459 → 0,7546 (Δ +0,0087; KTC 95 % +0,0018 đến +0,0122) — tức gần một nửa bộ biến lớp là nhiễu đo được|
+| Kết cục |Cao|Cao|Mức không đổi nhưng bản chất vấn đề nay rõ hơn nhiều sau khi đối chiếu câu hỏi gốc|Codebook BAQ_B: BAQ.010 hỏi "Trong 12 tháng qua, {ông/bà} có bị chóng mặt, khó khăn về thăng bằng hoặc khó khăn với việc ngã không?"; BAQ020C là "khó khăn với việc ngã".|
+| Phân tích |---|Cao|Ba phê phán cụ thể đã được giải quyết bằng số liệu, nhưng hai yếu tố quyết định mức xếp hạng thì không đổi. Mức tổng không thể hạ|Đã cải thiện: Rò rỉ ngưỡng được định lượng — recall trên tập giữ lại 81,4 % ± 4,6 % so với 80,3 % trong mẫu (threshold_tuning.py); AUC nay có KTC bootstrap 1.000 lần (ablation_study.csv); tái lập xác nhận — chạy lại từ thư mục sạch cho checksum trùng khớp, 88 giây. Chưa đổi: không hiệu chỉnh thiết kế mẫu phức hợp trong mọi hồi quy; không có kiểm định ngoại vi.|
 ### E3. Ba điểm yếu lớn nhất
 | # | Điểm yếu | Bằng chứng | Ảnh hưởng tới kết luận | Sửa trước Final? |
 |---|---|---|---|---|
-
+|1|Phơi nhiễm không xảy ra trước kết cục. Thuốc đo trong 1 tháng trước phỏng vấn; ngã hỏi trong 12 tháng trước phỏng vấn.|Codebook RXQ: "In the past month…"; codebook BAQ: "During the past 12 months…".|Nghiêm trọng nhất. Mọi tỷ số odds trong báo cáo (antiepileptic 3,02; antipsychotic 2,69; benzodiazepine 2,26) chỉ là liên hệ, không phải dự báo cũng không phải nhân quả.|Không sửa được — đây là bản chất dữ liệu. Phải nêu rõ trong mục Hạn chế|
+|2|Kết cục là tự báo "khó khăn với việc ngã", không phải số lần ngã. Lại bị chặn sau một câu hỏi gộp chung chóng mặt + thăng bằng + ngã|Nguyên văn BAQ.010 và BAQ020C ở bảng E2. Skip pattern: 2.564/3.486 người không bao giờ được hỏi BAQ020C|Mô hình không dự báo "ngã" — nó dự báo "tự nhận có vấn đề với việc ngã". Điều này có thể thổi phồng các OR theo hướng không ước lượng được.|Không sửa được. Phải đổi cách gọi kết cục xuyên suốt báo cáo.|
+|3|Không có kiểm định ngoại vi. Toàn bộ 0,745 đến từ cross-validation nội bộ trên cùng một chu kỳ 2001–2002|PROBAST nhánh đánh giá mục 1.1 chấm N. So sánh trực tiếp: Dinh 2023 báo c-statistic 0,73 nội bộ nhưng 0,63 ngoại vi - tụt 0,10|Lớn. Câu "hiệu năng tương đương Gagnon 2026 (0,722–0,736)" chỉ đúng trong mẫu. Nếu áp dụng cùng mức tụt như Dinh, mô hình này rơi về ~0,65, tức gần như mất giá trị phân biệt|Tải DEMO_C, BAQ_C, RXQ_RX_C (chu kỳ 2003–2004) và dùng làm tập kiểm định theo thời gian. Pipeline đã hỗ trợ nhiều chu kỳ sẵn (CYCLES, RX_RENAME).|
 ## F. Khai báo dùng AI
 | Công cụ | Dùng cho phần nào | Nhóm đã kiểm chứng lại bằng cách nào |
 |---|---|---|
+|Claude|Giải thích khái niệm lập trình và cách thức vận hành của model ML. Hỗ trợ Debug, phát hiện và chỉnh sửa lỗi tiềm năng trong lệnh.|Tìm hiểu cách thức vận hành code, chạy chương trình và phân tích lại số liệu|
+|ChatGPT|Định vị và tổng hợp y văn nghiên cứu liên quan đến dự án|Xác minh nguồn gốc và phân tích nội dung y văn|
