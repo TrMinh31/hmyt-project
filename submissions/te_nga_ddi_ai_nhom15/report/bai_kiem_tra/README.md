@@ -7,6 +7,12 @@ Tài liệu này chỉ ghi **các lệnh tái lập kết quả**.
 
 ---
 
+|Bài|File|Ngày nộp gốc|Nơi nộp gốc|SHA/link gốc|Ghi chú|
+|---|---|---|---|---|---|
+|KT1|kiem_tra_lan_1.pdf|27/12|Google drive|https://drive.google.com/drive/folders/18Qcc4Xf4UjB-99VeBIu1YrKjrUeBxH6H|KT1 được làm ra giấy, cho đến hôm nay mới tổng hợp lại thành pdf|
+|KT2|kiem_tra_lan_2.md|14/11|gd5-proposed-model|c2cbfb2c5d398460cafb9cd13ec1a1111957467b||
+|KT3|kiem_tra_lan_3.md|27/12|gd6-evaluation-xai|620b9129bf865a713343d5a33a2a4e238e125e91|
+
 ## 1. Môi trường
 
 Python 3.13 (phát triển và kiểm chứng trên 3.13.18).
