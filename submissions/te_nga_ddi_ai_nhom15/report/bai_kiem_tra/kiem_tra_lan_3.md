@@ -1,5 +1,5 @@
 # Bài kiểm tra lần 3 — N15 — te_nga_ddi_ai
-- Fork: <URL> · Nhánh: <gd6-evaluation-xai | gd7-ieee-paper>
+- Fork: https://github.com/TrMinh31/hmyt-project/tree/gd6-evaluation-xai · Nhánh: <gd6-evaluation-xai | gd7-ieee-paper>
 - Thành viên (MSSV hoặc alias) và vai trò:
   + 202414856: Quản lí phát triển code, nghiên cứu lí thuyết ML. Phụ trách report word.
   + 202414831: Phân tích tổng hợp y văn, thực hiện data analysis và debug. Phụ trách report slide.
