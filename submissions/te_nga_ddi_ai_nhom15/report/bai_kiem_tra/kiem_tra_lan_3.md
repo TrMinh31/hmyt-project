@@ -3,7 +3,7 @@
 - Thành viên (MSSV hoặc alias) và vai trò:
   + 202414856: Quản lí phát triển code, nghiên cứu lí thuyết ML. Phụ trách report word.
   + 202414831: Phân tích tổng hợp y văn, thực hiện data analysis và debug. Phụ trách report slide.
-- SHA nộp KT2: <27eb7122d1f237688093ae15f971ca2b623e8ad3> · Link KT1 trên Drive: <link>
+- SHA nộp KT2: <27eb7122d1f237688093ae15f971ca2b623e8ad3> · Link KT1 trên Drive: https://drive.google.com/drive/folders/18Qcc4Xf4UjB-99VeBIu1YrKjrUeBxH6H
 
 ## 0. Nối Bài kiểm tra 1 và 2
 ### 0.1. Truy vết cam kết
