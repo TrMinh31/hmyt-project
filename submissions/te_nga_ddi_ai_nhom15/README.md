@@ -32,7 +32,7 @@ pip install -r requirements.txt
 
 ## 2. Dữ liệu
 
-Tải 3 file sau từ NHANES chu kỳ 2001–2002 và đặt vào thư mục `nhanes/`
+Tải 3 file sau từ NHANES chu kỳ 2001–2002 bằng code download_nhanes.py, đặt vào thư mục `nhanes/`
 nằm cạnh các script:
 
 ```
@@ -52,6 +52,7 @@ Nếu đặt dữ liệu ở nơi khác thì thêm `--data /đường/dẫn/tớ
 ## 3. Lệnh tái lập
 
 ```bash
+python download_nhanes.py        # 25 s
 python nhanes_pipeline.py        # 22 s
 python nhanes_eda.py             #  4 s
 python train_fall_model.py       #  2 s
@@ -76,6 +77,7 @@ do `train_fall_model.py` sinh ra, nên phải chạy `train_fall_model.py` trư�
 
 | Lệnh | Sinh ra |
 |---|---|
+| `download_nhanes.py` | `nhanes/BAQ_B.xpt`, `nhanes/DEMO_B.xpt`, `nhanes/RXQ_RX_B.xpt` |
 | `nhanes_pipeline.py` | `output_nhanes/nhanes_model_dataset.csv`, `class_associations.csv`, `pair_interactions.csv` |
 | `nhanes_eda.py` | `eda_output/` — 6 bảng CSV (`01_cohort_flow` … `06_pair_counts`) và 6 hình PNG |
 | `train_fall_model.py` | `fall_risk_model.joblib` |
